@@ -1,0 +1,142 @@
+MATLAB 26.1.0.3203278 (R2026a), 25-Nov-2026 09:33:53
+
+================ etape1_modele ================
+
+--- Mélangeur direct B (U = B s), configuration X ---
+   1.0e-07 *
+
+    0.6110    0.6110    0.6110    0.6110
+    0.0372    0.0372   -0.0372   -0.0372
+   -0.0372    0.0372    0.0372   -0.0372
+    0.0150   -0.0150    0.0150   -0.0150
+
+Termes hors diagonale de B*B' : 0.0e+00 (lignes orthogonales, 3.2a)
+Écart relatif entre inv(B) et B'*inv(D) : 1.0e-16
+
+--- Vol stationnaire ---
+Omega* = 2688 tr/min (formule), mélangeur inverse : [2688 2688 2688 2688 ] tr/min
+Omega_max = 3801 tr/min (poussée totale 2mg)
+
+--- Boucle ouverte, 0.25 s après le déséquilibre ---
+essai                           phi    theta      psi    x (mm)    y (mm)
+arrière plus vite (2,3)        0.0°    16.6°     0.0°      14.7      -0.0
+gauche plus vite (1,2)        15.4°    -0.0°     0.0°       0.0     -13.7
+horaires plus vite (1,3)       0.0°    -0.0°     4.2°       0.0      -0.0
+
+================ etape2_cascade ================
+
+--- Gains du TD (5.4b) ---
+boucle       kp     kd       wn   zeta    D (%)
+x             6    2.0     2.45   0.41       25
+y             6    2.0     2.45   0.41       25
+z           120   16.0    10.95   0.73        3
+roulis      260    2.8    16.12   0.09       76
+tangage     115    2.8    10.72   0.13       66
+lacet       115    2.2    10.72   0.10       72
+Séparation des échelles de temps : wn(roulis)/wn(x) = 6.6
+Cascade P-P équivalente (5.4a) en x : k_v = kd = 2, k_r = kp/kd = 3
+
+--- Échelon x : 0 -> 1 m, z : 1 -> 1,5 m ---
+jeu                      kR   kR/wn_x   Dx (%)   Dz (%)  tr5%x (s)  theta max   saturé
+gains TD               41.1      16.8     20.5      2.8       3.07      56.6°       3%
+attitude amortie        7.7       3.1     43.8      2.8       4.26      34.7°       3%
+réglé                  21.4       8.7      4.6      2.8       1.49      33.2°       4%
+
+--- Vent de 0.10 N selon x ---
+Erreur finale en x sans intégrale : 0.092 m (prévision F/(m kp) = 0.093 m)
+Erreur finale en x avec intégrale : 0.0000 m
+Inclinaison finale (theta) : -3.24 deg (prévision atan(F/mg) = -3.24 deg)
+
+================ etape3_polynomes ================
+
+--- Polynômes par morceaux, durées [2 1 3 ] s ---
+critère         degré   |a| max   |j| max    saut v    saut a  saut jerk
+vitesse             1      0.00      0.00      2.47      0.00       0.00
+accélération        3      3.55      5.33      0.00      0.00       8.29
+jerk                5      3.21      9.39      0.00      0.00       0.00
+snap                7      3.61      6.66      0.00      0.00       0.00
+
+--- Suivi par la commande en cascade (gains réglés) ---
+critère          erreur max  saut de Omega en 1 ms temps saturé (%)
+accélération         0.046 m             230 tr/min             0.0
+jerk                 0.038 m               4 tr/min             0.0
+snap                 0.047 m               0 tr/min             0.0
+
+================ etape4_geometrique ================
+
+--- 7.3 : de a_c à b3d ---
+a_c = [1.00 0 0] : F_Tc = [0.180 0.000 1.766] N, U1d = 1.775 N = 1.005 mg, beta = 5.82 deg
+a_c = [9.81 0 0] : F_Tc = [1.766 0.000 1.766] N, U1d = 2.497 N = 1.414 mg, beta = 45.00 deg
+
+--- 7.4(d) : R_d pour a_c = [g 0 0], psi_d = 30 deg ---
+    0.5477   -0.4472    0.7071
+    0.6325    0.7746         0
+   -0.5477    0.4472    0.7071
+
+R_d'R_d - I : 2.2e-16   det R_d = 1.0000
+b1d par le projecteur (7.4c) : écart 2.5e-16
+Angles Z-Y-X de R_d : phi = 32.3, theta = 33.2, psi = 49.1 deg
+Petits angles (5.3)  : phi = 28.6, theta = 49.6, psi = 30 deg
+
+--- 7.5 : erreur d'attitude ---
+   alpha      |e_R|        Psi
+     10°      0.174      0.015
+     30°      0.500      0.134
+     90°      1.000      1.000
+    150°      0.500      1.866
+    180°      0.000      2.000
+Drone à plat, R_d de 7.4(d) : e_R = [-0.224 -0.627 -0.540], |e_R| = 0.857, alpha = 59.0 deg
+
+--- Hélice r = 5 m, montée 2,5 m, un tour en T secondes (gains TD) ---
+    T | cascade (question 5)           | géométrique (question 7)      
+  (s) |   err max     incl.      état |   err max     incl.      état
+   12 |    0.073     26.3°        ok |    0.010     26.1°        ok |
+   10 |    0.174     36.0°        ok |    0.019     36.3°        ok |
+    9 |    5.000     96.6°   diverge |    0.205     64.7°        ok |
+    8 |    5.006    150.3°   diverge |    5.003    148.2°   diverge |
+
+T = 8 s avec les gains réglés :
+  cascade      erreur max 2.017 m, inclinaison max 48.0 deg, ok
+  géométrique  erreur max 0.003 m, inclinaison max 47.9 deg, ok
+
+Inclinaison demandée à t = T/2 :  T = 12 s : 26.2 deg  T = 10 s : 35.3 deg  T =  9 s : 41.1 deg  T =  8 s : 47.9 deg
+
+================ etape5_chemin ================
+
+--- 8.1(c) : drone en [6 0 0,5], recherche partie de s = 1 ---
+s_T = 0.0000, r_T = [5.000 0.000 0.000], kappa = 0.200
+t = [-0.00 1.00 0.00], n = [-1.00 -0.00 0.00], b = [0.00 0.00 1.00]
+d.t = 0.0e+00 (orthogonalité 8.1a)
+
+--- 8.2(c) : point approché (0,1 rad) ---
+d = [-1.025 0.499 -0.500], d.t = 0.599, e_p = [-0.965 -0.097 -0.500], |e_p| = 1.091 (exact 1.118)
+
+--- 8.3(d) : hélice à t = T/2 ---
+kappa = 0.199, s_point = 4.92 m/s, kappa s_point^2 = 4.82 m/s^2, |a_ref| = 4.82 m/s^2
+inclinaison exacte = 26.2 deg, U1d = 1.11 mg, petits angles = 28.1 deg
+
+--- 8.3(e) : écart radial à t = T/2 ---
+avec anticipation : -0.007 m ; sans : +0.809 m (prévision kappa s^2 / kp = 0.80 m)
+
+--- 8.2(d) : départ avec 3 s de retard sur l'horaire ---
+mode               distance max au chemin écart final à la consigne
+trajectoire                       1.027 m                0.000 m
+chemin                            0.094 m                3.971 m
+
+================ etape6_planification ================
+
+--- Planification sur carte1 ---
+Grille 40 x 100 x 24, 12352 cellules occupées sur 96000
+A*       :  62628 cellules explorées en 1.10 s, chemin de 131 cellules, longueur 32.8 m
+Dijkstra :  81179 cellules explorées en 0.81 s, chemin de 131 cellules, longueur 32.8 m
+Après simplification : 9 points de passage (4 ajoutés contre les collisions)
+Durée de la trajectoire min. snap : 16.2 s
+Suivi : erreur max 0.001 m, inclinaison max 12.9 deg, collision : false
+
+================ BILAN ================
+etape1_modele          OK         0.1 s
+etape2_cascade         OK         2.1 s
+etape3_polynomes       OK         1.7 s
+etape4_geometrique     OK         5.2 s
+etape5_chemin          OK         2.8 s
+etape6_planification   OK         2.2 s
